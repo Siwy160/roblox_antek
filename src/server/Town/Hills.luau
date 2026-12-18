@@ -41,8 +41,8 @@ function Hills.build(parent: Instance)
 		local center = dir * math.min(scale, 900) - Vector3.new(0, FAR_DEPTH, 0)
 		terrain:FillBall(center, FAR_RADIUS + (a % 48) * 0.6, Enum.Material.Grass)
 	end
-	-- Ground beyond the baseplate, so the horizon hills don't float.
-	terrain:FillBlock(CFrame.new(0, -4, 0), Vector3.new(1600, 8, 1600), Enum.Material.Grass)
+	-- Ground beyond the baseplate (kept 2 studs lower so it never flickers through it).
+	terrain:FillBlock(CFrame.new(0, -6, 0), Vector3.new(1600, 8, 1600), Enum.Material.Grass)
 end
 
 return Hills
