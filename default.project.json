@@ -1,0 +1,26 @@
+{
+  "name": "FireDepartment",
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": {
+      "Server": { "$path": "src/server" }
+    },
+    "ReplicatedStorage": {
+      "Shared": { "$path": "src/shared" }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Client": { "$path": "src/client" }
+      }
+    },
+    "Workspace": {
+      "$properties": { "StreamingEnabled": false }
+    },
+    "Players": {
+      "$properties": { "CharacterAutoLoads": true }
+    },
+    "Lighting": {
+      "$properties": { "ClockTime": 14, "Brightness": 2 }
+    }
+  }
+}

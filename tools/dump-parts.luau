@@ -1,0 +1,21 @@
+-- Dumps every generated part as JSON lines for the preview renderer.
+local Sim = require("./sim")
+local fs = require("@lune/fs")
+local serde = require("@lune/serde")
+local Layout = Sim.require("src/server/Town/Layout.luau")
+Layout.build(Sim.workspace)
+local out = {}
+for _, p in Sim.workspace:GetDescendants() do
+	if p:IsA("BasePart") then
+		local cf = p.CFrame
+		local x, y, z, r00, r01, r02, r10, r11, r12, r20, r21, r22 = cf:GetComponents()
+		table.insert(out, {
+			c = p.ClassName, n = p.Name, s = { p.Size.X, p.Size.Y, p.Size.Z },
+			cf = { x, y, z, r00, r01, r02, r10, r11, r12, r20, r21, r22 },
+			col = { p.Color.R, p.Color.G, p.Color.B },
+			b = (p:FindFirstAncestorWhichIsA("Model") or p).Name,
+		})
+	end
+end
+fs.writeFile("/tmp/parts.json", serde.encode("json", out))
+print(#out)
