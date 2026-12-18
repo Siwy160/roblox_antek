@@ -31,6 +31,7 @@ function Common.prompt(parent: Instance, action: string, object: string, hold: n
 	prompt.HoldDuration = hold
 	prompt.MaxActivationDistance = 12
 	prompt.RequiresLineOfSight = false
+	prompt.Exclusivity = Enum.ProximityPromptExclusivity.AlwaysShow
 	if needs then
 		prompt:SetAttribute("Needs", needs)
 		CollectionService:AddTag(prompt, "GatedPrompt")

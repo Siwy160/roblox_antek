@@ -26,6 +26,7 @@ local MODULES = {
 }
 local RESCUE = { person = true, animal = true, stretcher = true }
 local ARRIVE_DISTANCE = 70
+local CALL_TIMEOUT = 8 * 60 -- a call that can't be finished ends anyway
 local SAFE_RADIUS = 4
 
 function CallManager.new(town, flow, tools, truck, remotes, state: Folder)
@@ -79,15 +80,12 @@ local function marker(parent: Instance, building)
 	beam.Size = Vector3.new(120, 3, 3)
 	beam.CFrame = CFrame.new(top + Vector3.new(0, 60, 0)) * CFrame.Angles(0, 0, math.rad(90))
 	beam.Parent = parent
-	local anchor = Instance.new("Attachment")
-	anchor.Parent = workspace.Terrain
-	anchor.WorldPosition = top + Vector3.new(0, 6, 0)
 	local bb = Instance.new("BillboardGui")
 	bb.Name = "TargetIcon"
 	bb.Size = UDim2.fromOffset(70, 70)
 	bb.AlwaysOnTop = true
 	bb.LightInfluence = 0
-	bb.Adornee = anchor
+	bb.StudsOffsetWorldSpace = Vector3.new(0, -54, 0) -- just above the roof
 	bb.Parent = beam
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.fromScale(1, 1)
@@ -97,7 +95,6 @@ local function marker(parent: Instance, building)
 	label.Parent = bb
 	return function()
 		beam:Destroy()
-		anchor:Destroy()
 	end
 end
 
@@ -129,6 +126,22 @@ local function safeZone(parent: Instance, pos: Vector3)
 end
 
 function CallManager:runCall()
+	local ok, err = pcall(self.runCallInner, self)
+	-- Clean up whatever the call left behind, even after an error.
+	for _, h in self.handles or {} do
+		pcall(h.destroy, h)
+	end
+	self.handles = nil
+	if self.callFolder then
+		self.callFolder:Destroy()
+		self.callFolder = nil
+	end
+	if not ok then
+		error(err, 0)
+	end
+end
+
+function CallManager:runCallInner()
 	self.callNumber += 1
 	local n = self.callNumber
 	local list = {}
@@ -147,6 +160,7 @@ function CallManager:runCall()
 	local folder = Instance.new("Folder")
 	folder.Name = "Call" .. n
 	folder.Parent = self.folder
+	self.callFolder = folder
 	local ctx = {
 		parent = folder,
 		tools = self.tools,
@@ -170,6 +184,7 @@ function CallManager:runCall()
 	local now = os.clock()
 	self.flow:startCall(ids, now)
 	local handles = {}
+	self.handles = handles
 	local doneSignal = Instance.new("BindableEvent")
 	local left = #ids
 	for _, id in ids do
@@ -214,8 +229,18 @@ function CallManager:runCall()
 		end
 	end)
 
+	local timedOut = false
 	if left > 0 then
+		local timer = task.delay(CALL_TIMEOUT, function()
+			timedOut = true
+			warn("call timed out with tasks left:", left)
+			for _, id in ids do
+				self.flow:completeTask(id, 0, os.clock())
+			end
+			doneSignal:Fire()
+		end)
 		doneSignal.Event:Wait()
+		task.cancel(timer)
 	end
 	doneSignal:Destroy()
 	if arrival.Connected then
@@ -224,16 +249,12 @@ function CallManager:runCall()
 	self.truck:setSiren(false)
 	self.state:SetAttribute("Phase", "PackingUp")
 	local elapsed = self.flow:elapsed(os.clock())
-	local stars = Scoring.stars(elapsed, #ids)
+	local stars = if timedOut then 1 else Scoring.stars(elapsed, #ids)
 	self.remotes.CallEnded:FireAllClients(stars, tally:results(), math.floor(elapsed))
 	print(string.format("Call %d done in %ds: %d stars", n, elapsed, stars))
 
 	clearMarker()
 	task.wait(Config.ResultsSeconds)
-	for _, h in handles do
-		h:destroy()
-	end
-	folder:Destroy()
 end
 
 function CallManager:start()

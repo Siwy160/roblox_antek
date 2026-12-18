@@ -112,7 +112,7 @@ function ToolService.new(flow, truck)
 		prompt.HoldDuration = 0
 		prompt.MaxActivationDistance = 10
 		prompt.RequiresLineOfSight = false
-		prompt.Style = Enum.ProximityPromptStyle.Default
+		prompt.Exclusivity = Enum.ProximityPromptExclusivity.AlwaysShow
 		prompt:SetAttribute("Needs", "rack:" .. toolId)
 		prompt.Parent = holder
 		CollectionService:AddTag(prompt, "GatedPrompt")
@@ -128,6 +128,7 @@ function ToolService.new(flow, truck)
 		prompt.HoldDuration = 0.5
 		prompt.MaxActivationDistance = 10
 		prompt.RequiresLineOfSight = false
+		prompt.Exclusivity = Enum.ProximityPromptExclusivity.AlwaysShow
 		prompt:SetAttribute("Needs", "hose:unconnected")
 		prompt.Parent = hydrant
 		CollectionService:AddTag(prompt, "GatedPrompt")
@@ -186,8 +187,11 @@ function ToolService:onRackPrompt(player: Player, toolId: string)
 		self:returnTool(toolId)
 		return
 	end
-	if player:GetAttribute("Carrying") then
+	if player:GetAttribute("Carrying") or player:GetAttribute("Helping") then
 		return
+	end
+	if self.flow.holder[toolId] ~= false then
+		return -- someone else just took it
 	end
 	if held then
 		self:returnTool(held) -- swap: put the other tool back first

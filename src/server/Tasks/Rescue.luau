@@ -171,6 +171,7 @@ function Rescue.spawn(slot, ctx)
 	end))
 
 	local acc = 0
+	local lastPos, stillFor = nil, 0
 	table.insert(handle.connections, RunService.Heartbeat:Connect(function(dt)
 		acc += dt
 		if acc < 0.2 or not carrier then
@@ -183,6 +184,18 @@ function Rescue.spawn(slot, ctx)
 			reset()
 			return
 		end
+		-- A carrier who stands still for 45 s puts the patient back, so others can try.
+		if lastPos and (root.Position - lastPos).Magnitude < 1 then
+			stillFor += 0.2
+			if stillFor >= 45 then
+				stillFor = 0
+				reset()
+				return
+			end
+		else
+			stillFor = 0
+		end
+		lastPos = root.Position
 		if kind == "stretcher" then
 			local helperRoot = helper and helper.Character and helper.Character:FindFirstChild("HumanoidRootPart")
 			if helper and (not helperRoot or (helperRoot.Position - root.Position).Magnitude > 20) then

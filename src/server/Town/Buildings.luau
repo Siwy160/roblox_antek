@@ -104,9 +104,10 @@ function Buildings.make(id: string, typeName: string, frame: CFrame, parent: Ins
 		for i = 1, n do
 			roomIndex += 1
 			local cx = roomCx(i)
+			local sx = cx + (if i == n and n > 1 then -1 else 1) -- away from the side-wall stairs
 			local room = string.format("F%dR%d", f, i)
-			slot("fire", Vector3.new(cx + 1, y0 + 0.2, D * 0.55), room)
-			slot(OCCUPANTS[(roomIndex - 1) % 3 + 1], Vector3.new(cx + 1, y0 + 0.2, D * 0.8), room)
+			slot("fire", Vector3.new(sx, y0 + 0.2, D * 0.55), room)
+			slot(OCCUPANTS[(roomIndex - 1) % 3 + 1], Vector3.new(sx, y0 + 0.2, D * 0.8), room)
 			slot("roomCheck", Vector3.new(cx, y0 + H / 2, D / 2), room, Vector3.new(rw - 1, H - 1, D - 2))
 			if t.tier ~= "small" then
 				slot("smokeRoom", Vector3.new(cx, y0 + H / 2, D / 2), room, Vector3.new(rw - 1, H - 1, D - 2), {
@@ -115,7 +116,7 @@ function Buildings.make(id: string, typeName: string, frame: CFrame, parent: Ins
 				})
 			end
 			if i == 1 then
-				slot("fuseBox", Vector3.new(left + rw * 0.25, y0 + 4.5, 1.4), room)
+				slot("fuseBox", Vector3.new(left + 1.6, y0 + 4.5, 1.4), room)
 			end
 			if f == 0 and i == n then
 				slot("gasValve", Vector3.new(roomCx(n) - rw * 0.32, y0 + 3, D - 1.4), room)
@@ -123,14 +124,17 @@ function Buildings.make(id: string, typeName: string, frame: CFrame, parent: Ins
 		end
 
 		-- Ceiling: a slab with a stair hole (all but the top floor), then the stairs.
+		-- Stairs alternate sides floor by floor, so they never stack.
 		local top = (f + 1) * H
 		if f < t.floors - 1 then
+			local side = if f % 2 == 0 then -1 else 1
+			local edge = side * W / 2
 			local L = D - 8
 			local holeZ = D - 1 - L
 			local stripW = STAIR_W + 1
-			Builder.box(model, frame, Vector3.new((left + stripW - left) / 2, top - 0.5, D / 2), Vector3.new(W - stripW, 1, D), FLOOR_COLOR)
-			Builder.box(model, frame, Vector3.new(left + stripW / 2, top - 0.5, holeZ / 2), Vector3.new(stripW, 1, holeZ), FLOOR_COLOR)
-			Builder.box(model, frame, Vector3.new(left + 1 + STAIR_W / 2, y0 + H / 2, D - 1 - L / 2), Vector3.new(STAIR_W, H, L), C(150, 110, 80), {
+			Builder.box(model, frame, Vector3.new(-side * stripW / 2, top - 0.5, D / 2), Vector3.new(W - stripW, 1, D), FLOOR_COLOR)
+			Builder.box(model, frame, Vector3.new(edge - side * stripW / 2, top - 0.5, holeZ / 2), Vector3.new(stripW, 1, holeZ), FLOOR_COLOR)
+			Builder.box(model, frame, Vector3.new(edge - side * (1 + STAIR_W / 2), y0 + H / 2, D - 1 - L / 2), Vector3.new(STAIR_W, H, L), C(150, 110, 80), {
 				ClassName = "WedgePart",
 			})
 		end
@@ -175,7 +179,7 @@ function Buildings.make(id: string, typeName: string, frame: CFrame, parent: Ins
 		tier = t.tier,
 		model = model,
 		entrance = (frame * CFrame.new(doorX, 0, -3)).Position,
-		hydrant = (frame * CFrame.new(left + 1.5, 0, -7)).Position,
+		hydrant = (frame * CFrame.new(left + 3, 0, -4)).Position,
 		safeZone = (frame * CFrame.new(W * 0.3, 0, -5.5)).Position,
 		slots = slots,
 	}

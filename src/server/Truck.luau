@@ -54,6 +54,7 @@ function Truck.spawn(cframe: CFrame)
 
 	local chassis = add("Part", "Chassis", Vector3.new(9, 1.5, 26), Vector3.new(0, 2.25, 0), DARK)
 	model.PrimaryPart = chassis
+	chassis.PivotOffset = CFrame.new(0, -2.25, 0) -- pivot on the ground
 	local noFriction = PhysicalProperties.new(0.7, 0, 0, 100, 1)
 	for _, x in { -4.6, 4.6 } do
 		for _, z in { -8.5, 8.5 } do
@@ -235,8 +236,41 @@ function Truck:board(character: Model)
 	self:placeBeside(character)
 end
 
+-- Next to the truck: right side, else left, else behind, else on the roof.
 function Truck:placeBeside(character: Model)
-	character:PivotTo(self:pivot() * CFrame.new(9, 3, 0) * CFrame.Angles(0, math.pi / 2, 0))
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { character, self.model }
+	local base = self:pivot()
+	for _, offset in { CFrame.new(9, 3, 0), CFrame.new(-9, 3, 0), CFrame.new(0, 3, 18), CFrame.new(0, 3, -18) } do
+		local spot = base * offset
+		if #workspace:GetPartBoundsInBox(spot, Vector3.new(4, 5, 4), params) == 0 then
+			character:PivotTo(spot)
+			return
+		end
+	end
+	character:PivotTo(base * CFrame.new(0, 12, 4))
+end
+
+-- Brings the truck back to the station if it falls below the map.
+function Truck:watchFallen(home: CFrame)
+	local chassis = self.model.PrimaryPart
+	task.spawn(function()
+		while chassis.Parent do
+			task.wait(1)
+			if chassis.Position.Y < -15 then
+				for _, seat in self.seats do
+					local hum = seat.Occupant
+					if hum then
+						hum.Sit = false
+					end
+				end
+				chassis.AssemblyLinearVelocity = Vector3.zero
+				chassis.AssemblyAngularVelocity = Vector3.zero
+				self.model:PivotTo(home * CFrame.new(0, 1, 0))
+			end
+		end
+	end)
 end
 
 return Truck

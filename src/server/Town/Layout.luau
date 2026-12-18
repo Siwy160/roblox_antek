@@ -128,14 +128,9 @@ local HOUSES = {
 	{ 78, 670, "E" }, { 162, 670, "W" }, { 78, 745, "E" }, { 162, 745, "W" },
 }
 local HOUSE_TYPES = { "houseA", "houseB", "houseC", "houseD" }
-local HYDRANTS = {
-	{ 475, 300 }, { 475, 500 }, { 625, 330 }, { 625, 470 }, { 205, 345 }, { 290, 212 }, { 270, 588 }, { 740, 560 },
-	{ 620, 140 }, { 90, 440 }, { 585, 690 }, { 615, 750 }, { 745, 750 }, { 450, 750 }, { 100, 710 },
-	{ 290, 140 }, { 290, 260 }, { 270, 615 }, { 120, 590 },
-}
 local TREES = {
 	{ 40, 860 }, { 200, 860 }, { 300, 870 }, { 480, 860 }, { 700, 860 }, { 650, 60 }, { 730, 90 }, { 100, 60 }, { 300, 80 }, { 250, 700 },
-	{ 380, 120 }, { 380, 300 }, { 500, 120 }, { 330, 470 }, { 430, 520 }, { 500, 600 }, { 330, 780 }, { 420, 820 },
+	{ 380, 120 }, { 380, 300 }, { 500, 120 }, { 330, 470 }, { 430, 520 }, { 330, 780 }, { 420, 820 },
 	{ 140, 140 }, { 20, 200 }, { 150, 470 }, { 20, 600 }, { 790, 300 }, { 790, 450 }, { 790, 640 }, { 210, 820 },
 }
 
@@ -264,6 +259,7 @@ function Layout.build(parent: Instance)
 		counts[kind] = (counts[kind] or 0) + 1
 		local id = kind .. counts[kind]
 		local b = Buildings.make(id, kind, frame, town, overrides)
+		hydrant(town, b.hydrant)
 		table.insert(info.buildings, b)
 		if Config.Debug then
 			for _, s in b.slots do
@@ -277,9 +273,6 @@ function Layout.build(parent: Instance)
 	end
 	for k, h in HOUSES do
 		add(HOUSE_TYPES[(k - 1) % #HOUSE_TYPES + 1], frameFor(h[1], h[2], 32, 26, h[3]))
-	end
-	for _, h in HYDRANTS do
-		hydrant(town, W(h[1], h[2]))
 	end
 	for k, t in TREES do
 		Builder.tree(town, W(t[1], t[2]), 1 + (k % 3) * 0.2)

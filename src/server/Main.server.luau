@@ -35,6 +35,16 @@ base.Color = Color3.fromRGB(106, 170, 80)
 base.Material = Enum.Material.Grass
 base.TopSurface = Enum.SurfaceType.Smooth
 base.Parent = workspace
+-- Invisible walls at the map edge, so nobody (and no truck) drives off.
+for _, w in { { 0, 500, 1024, 2 }, { 0, -500, 1024, 2 }, { 500, 0, 2, 1024 }, { -500, 0, 2, 1024 } } do
+	local wall = Instance.new("Part")
+	wall.Name = "EdgeWall"
+	wall.Anchored = true
+	wall.Transparency = 1
+	wall.Size = Vector3.new(w[3], 60, w[4])
+	wall.CFrame = CFrame.new(w[1], 30, w[2])
+	wall.Parent = workspace
+end
 
 local town = Layout.build(workspace)
 print(string.format("Town: %d buildings, %d parts", #town.buildings, town.partCount))
@@ -51,6 +61,9 @@ spawnPad.Parent = workspace
 local truck = Truck.spawn(town.base.truckSpawn)
 local flow = CallFlow.new(Truck.toolOrder, Config.ToolReturnSeconds)
 local tools = ToolService.new(flow, truck)
+
+-- If the truck ever ends up below the map, put it back in the station.
+truck:watchFallen(town.base.truckSpawn)
 
 local function updateLock()
 	truck:setLocked(not flow:canDepart())

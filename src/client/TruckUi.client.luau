@@ -62,6 +62,7 @@ teleport.Activated:Connect(function()
 end)
 
 local movingSince, farSince = nil, nil
+local stuckSince, lastPos = nil, nil
 local flash = false
 while true do
 	local now = os.clock()
@@ -101,10 +102,19 @@ while true do
 	movingSince = if moving then (movingSince or now) else nil
 	local far = root and (root.Position - chassis.Position).Magnitude > 80 or (hum ~= nil and hum.Health > 0 and root == nil)
 	farSince = if far then (farSince or now) else nil
+	-- Stuck: barely moved for a while, not seated, not right next to the truck.
+	if root and not inTruck and lastPos and (root.Position - lastPos).Magnitude < 2 and (root.Position - chassis.Position).Magnitude > 20 then
+		stuckSince = stuckSince or now
+	else
+		stuckSince = nil
+		lastPos = root and root.Position
+	end
 	local delay = Config.TeleportButtonDelay
 	teleport.Visible = not inTruck
 		and hum ~= nil
 		and hum.Health > 0
-		and ((movingSince ~= nil and now - movingSince >= delay) or (farSince ~= nil and now - farSince >= delay))
+		and ((movingSince ~= nil and now - movingSince >= delay)
+			or (farSince ~= nil and now - farSince >= delay)
+			or (stuckSince ~= nil and now - stuckSince >= 20))
 	task.wait(0.3)
 end

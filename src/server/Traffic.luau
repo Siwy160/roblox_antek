@@ -38,6 +38,7 @@ local function makeCar(color: Color3): Model
 	local function part(size, pos, col, props)
 		local p = Instance.new("Part")
 		p.Anchored = true
+		p.CanCollide = false -- moved by script: never shove people or the truck
 		p.Size = size
 		p.CFrame = CFrame.new(pos)
 		p.Color = col
@@ -68,7 +69,6 @@ local function setGhost(car, on: boolean)
 	car.ghostClear = 0
 	for _, p in car.model:GetDescendants() do
 		if p:IsA("BasePart") then
-			p.CanCollide = not on
 			p.CanQuery = not on
 		end
 	end
@@ -133,13 +133,14 @@ function Traffic.start(routes: { { Vector3 } }, truck)
 			local blocked = false
 			if speed > 0 then
 				params.FilterDescendantsInstances = { car.model, town }
-				local origin = pos + right(dir) * car.offset + Vector3.new(0, 2, 0) + dir * 5.6
-				local hit = workspace:Raycast(origin, dir * LOOK_AHEAD, params)
+				local origin = pos + right(dir) * car.offset + Vector3.new(0, 2.5, 0) + dir * 6
+				local hit = workspace:Blockcast(CFrame.lookAt(origin, origin + dir), Vector3.new(6, 3, 1), dir * LOOK_AHEAD, params)
 				if hit then
 					local character = hit.Instance:FindFirstAncestorOfClass("Model")
 					local isPlayer = character ~= nil and Players:GetPlayerFromCharacter(character) ~= nil
 					-- Always wait for people. Anything else (a parked truck, another car)
 					-- is driven through after a while, so traffic never jams for good.
+					-- (Cars never collide; they only look ahead.)
 					if isPlayer or not car.ghost then
 						blocked = true
 					end
