@@ -75,9 +75,11 @@ see-through and colored by kind so they are visible in Edit mode.
 
 ### TownReader (`src/server/Town/Reader.luau`)
 
-- Walks `Workspace.Town` and returns the same shape `Layout.build` returns:
-  `{ buildings = { {id, tier, model, entrance, hydrant, safeZone, slots} },
-  base = {truckSpawn, spawn}, roads = {routes}, partCount }`.
+- Walks `Workspace.Town` and returns the parts of `Layout.build`'s shape that
+  game code reads: `{ buildings = { {id, tier, model, entrance, safeZone,
+  slots} }, base = {truckSpawn}, roads = {routes}, partCount }`. (`hydrant`
+  and `base.spawn` are dropped: hydrants are found by their tag, and the
+  spawn is a real `SpawnLocation` in the place.)
 - Slot ids come from marker names, prefixed by the building's name when a
   building has been renamed or copied, so ids stay unique; duplicate building
   names are made unique with a warning.
