@@ -10,7 +10,7 @@ local ToolService = require(script.Parent.Tools.ToolService)
 local CallManager = require(script.Parent.CallManager)
 local Traffic = require(script.Parent.Traffic)
 
-print("Fire Department server, build " .. Version)
+print("Fire Department server, build " .. if game.PlaceVersion > 0 then "v" .. game.PlaceVersion else Version)
 
 -- Shared state and remotes for the clients.
 local remotes = Instance.new("Folder")

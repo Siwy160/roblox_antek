@@ -153,6 +153,75 @@ T.describe("Reader", function()
 		T.expectEq(#info.buildings[2].slots, 3)
 	end)
 
+	T.it("duplicate slot marker names get unique ids", function()
+		local f = fixture()
+		local copy = f.a.Markers.fire1:Clone()
+		copy.Parent = f.a.Markers
+		local info = Reader.read(f.root)
+		local a = info.buildings[1]
+		T.expectEq(#a.slots, 3)
+		T.expectTrue(slotById(a, "houseA1_fire1"))
+		T.expectTrue(slotById(a, "houseA1_fire1_2"))
+		local seen = {}
+		for _, s in a.slots do
+			T.expectEq(seen[s.id], nil)
+			seen[s.id] = true
+		end
+	end)
+
+	T.it("building without valid slots is skipped", function()
+		local f = fixture()
+		f.a.Markers.fire1:SetAttribute("Kind", nil)
+		f.a.Markers.roomCheck2:Destroy()
+		local info = Reader.read(f.root)
+		T.expectEq(#info.buildings, 1)
+		T.expectEq(info.buildings[1].id, "school1")
+	end)
+
+	T.it("no buildings errors when all lack slots", function()
+		local f = fixture()
+		for _, b in { f.a, f.school } do
+			b.Markers.fire1:Destroy()
+			b.Markers.roomCheck2:Destroy()
+		end
+		f.school.Markers.smokeRoom3:Destroy()
+		local ok, err = pcall(Reader.read, f.root)
+		T.expectEq(ok, false)
+		T.expectTrue(string.find(tostring(err), "buildings", 1, true))
+	end)
+
+	T.it("building with non-string Tier is skipped", function()
+		local f = fixture()
+		f.a:SetAttribute("Tier", 3)
+		local info = Reader.read(f.root)
+		T.expectEq(#info.buildings, 1)
+		T.expectEq(info.buildings[1].id, "school1")
+	end)
+
+	T.it("building missing Entrance or SafeZone is skipped", function()
+		local f = fixture()
+		f.a.Markers.Entrance:Destroy()
+		f.school.Markers.SafeZone:Destroy()
+		local ok, err = pcall(Reader.read, f.root)
+		T.expectEq(ok, false)
+		T.expectTrue(string.find(tostring(err), "buildings", 1, true))
+		local g = fixture()
+		g.a.Markers.SafeZone:Destroy()
+		local info = Reader.read(g.root)
+		T.expectEq(#info.buildings, 1)
+		T.expectEq(info.buildings[1].id, "school1")
+	end)
+
+	T.it("route with fewer than 2 points is skipped", function()
+		local f = fixture()
+		local r2 = Instance.new("Folder")
+		r2.Name = "Route2"
+		r2.Parent = f.town.Routes
+		marker(r2, "1", Vector3.new(0, 0, 0))
+		local info = Reader.read(f.root)
+		T.expectEq(#info.roads.routes, 1)
+	end)
+
 	T.it("missing truck spawn errors", function()
 		local f = fixture()
 		f.spawn:Destroy()

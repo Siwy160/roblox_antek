@@ -51,18 +51,35 @@ local function readBuilding(model: Model, id: string)
 		warn(string.format("Reader: building %s needs Markers.Entrance and Markers.SafeZone, skipped", id))
 		return nil
 	end
+	local tier = model:GetAttribute("Tier")
+	if type(tier) ~= "string" then
+		warn(string.format("Reader: building %s has a non-string Tier, skipped", id))
+		return nil
+	end
 	local slots = {}
+	local usedIds: { [string]: number } = {}
 	for _, child in sortedChildren(markers) do
 		if child:IsA("BasePart") and child ~= entrance and child ~= safeZone and child:GetAttribute("Kind") ~= "truckSpawn" then
 			local slot = readSlot(child, id)
 			if slot then
+				local count = (usedIds[slot.id] or 0) + 1
+				usedIds[slot.id] = count
+				if count > 1 then
+					local unique = string.format("%s_%d", slot.id, count)
+					warn(string.format("Reader: duplicate slot marker %s in %s, using id %s", child.Name, id, unique))
+					slot.id = unique
+				end
 				table.insert(slots, slot)
 			end
 		end
 	end
+	if #slots == 0 then
+		warn(string.format("Reader: building %s has no valid slot markers, skipped", id))
+		return nil
+	end
 	return {
 		id = id,
-		tier = model:GetAttribute("Tier"),
+		tier = tier,
 		model = model,
 		entrance = entrance.CFrame.Position,
 		safeZone = safeZone.CFrame.Position,
