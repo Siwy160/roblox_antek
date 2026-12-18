@@ -31,3 +31,17 @@ set `ROBLOX_API_KEY` in your shell instead.
 To see the experience on a phone after publishing: open it in the Roblox app
 (it may take a minute for new servers to pick up the new version; leave and rejoin).
 The build label in the bottom-left corner shows which version you are playing.
+
+## Assets and server scripts
+
+`tools/opencloud.py` talks to Open Cloud (Python 3 with `requests`; it needs the
+asset-write and Luau-execution permissions on the API key):
+
+```
+python3 -I tools/opencloud.py upload kit.glb --name "Kenney Building Kit"   # prints the asset id
+python3 -I tools/opencloud.py luau probe.luau                               # runs it in a live server
+python3 -m pytest tools/                                                    # tests
+```
+
+`luau` prints the script's log lines, then `RESULT: <json>`, and exits 1 if the task fails.
+The `x-api-key` header comes from the environment proxy, or from `ROBLOX_API_KEY` if set.
