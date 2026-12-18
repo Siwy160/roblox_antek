@@ -80,8 +80,8 @@ local function marker(parent: Instance, building)
 	beam.CFrame = CFrame.new(top + Vector3.new(0, 60, 0)) * CFrame.Angles(0, 0, math.rad(90))
 	beam.Parent = parent
 	local anchor = Instance.new("Attachment")
-	anchor.WorldPosition = top + Vector3.new(0, 6, 0)
 	anchor.Parent = workspace.Terrain
+	anchor.WorldPosition = top + Vector3.new(0, 6, 0)
 	local bb = Instance.new("BillboardGui")
 	bb.Name = "TargetIcon"
 	bb.Size = UDim2.fromOffset(70, 70)
