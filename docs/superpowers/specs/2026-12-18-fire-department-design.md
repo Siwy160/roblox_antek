@@ -30,6 +30,7 @@ A small Roblox co-op game about a fire brigade, for Patryk's 6-year-old nephew t
 
 - Mobile first, standard Roblox touch controls. Players already know Roblox.
 - Balance for 2-3 players. The truck has 5 seats (a driver plus 4 passengers). With 5 players, someone being idle is fine.
+- One truck per server, max 5 players per server (builder's call; a full server makes Roblox open a new one).
 
 ## Game flow
 
@@ -39,6 +40,7 @@ A small Roblox co-op game about a fire brigade, for Patryk's 6-year-old nephew t
 4. At the scene, players take tools from the truck and complete the tasks.
 5. When all tasks are done, the call ends and stars are shown.
 6. All tools must be back on the truck before it can drive. The driver does **not** wait for players.
+   - Anti-deadlock (builder's call): when a call ends, a tool that hasn't been returned within ~20 s flies back to the truck by itself, and a tool goes back right away if its holder leaves the game. The hose unhooks from the hydrant automatically when packed.
 7. The next alarm starts right away. Players never need to return to base.
 
 Left-behind players can walk to the next fire. After a delay, a corner button appears that teleports them into a free truck seat.
