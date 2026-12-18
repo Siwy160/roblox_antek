@@ -20,7 +20,8 @@
 - The truck can depart only when all tools are on it. It never waits for players.
 - Unreturned tools return to the truck 20 s after a call ends, and immediately when their holder leaves the game or dies.
 - No failure state. Team stars are 1-3 per call, from elapsed time. Personal score = actions done. No saved data.
-- The API key is only ever read from the `ROBLOX_API_KEY` env secret, never written to files, logs or chat.
+- The API key lives in the roblox_antek environment's network secret (header `x-api-key`, host apis.roblox.com). Never write it to files, logs or chat.
+- Universe ID `10789926303`, Place ID `97844451154512` (not secret).
 - Pure modules in `src/shared` must not touch Roblox globals (`game`, `workspace`, `Instance`) and must not `require` each other, so Lune can load them.
 
 ## Review Focus
@@ -47,7 +48,7 @@ Deliverable: Patryk opens the game on his phone and sees a baseplate, a spawn an
 
 - [ ] **Step 1:** Install the tools: `cargo install rojo --locked && cargo install lune --locked`. Check with `rojo --version` and `lune --version`.
 - [ ] **Step 2:** Write `tests/sanity.spec.luau` with a test that `expectEq(1 + 1, 2)` passes, plus one temporarily failing assert. Run `lune run tests/run`. Expected: exit code 1 with one failure listed. Remove the failing assert and run again. Expected: exit 0.
-- [ ] **Step 3:** Write the Rojo project and scripts. `build.sh` writes the version, then runs `rojo build -o build/game.rbxl`. `publish.sh` requires the env vars `ROBLOX_API_KEY`, `UNIVERSE_ID` and `PLACE_ID`, then runs `curl -X POST "https://apis.roblox.com/universes/v1/$UNIVERSE_ID/places/$PLACE_ID/versions?versionType=Published" -H "x-api-key: $ROBLOX_API_KEY" -H "Content-Type: application/octet-stream" --data-binary @build/game.rbxl` and prints the returned `versionNumber`. Add `build/` to `.gitignore`.
+- [ ] **Step 3:** Write the Rojo project and scripts. `build.sh` writes the version, then runs `rojo build -o build/game.rbxl`. `publish.sh` uses `UNIVERSE_ID=10789926303` and `PLACE_ID=97844451154512` (overridable by env vars). The `x-api-key` header is added automatically by the environment's network secret for apis.roblox.com; if `ROBLOX_API_KEY` is set, it sends the header itself instead. It runs `curl -X POST "https://apis.roblox.com/universes/v1/$UNIVERSE_ID/places/$PLACE_ID/versions?versionType=Published" -H "Content-Type: application/octet-stream" --data-binary @build/game.rbxl` and prints the returned `versionNumber`. Add `build/` to `.gitignore`.
 - [ ] **Step 4:** Run `scripts/build.sh`. Expected: `build/game.rbxl` exists.
 - [ ] **Step 5:** Write `README.md`: the one-time Studio steps for Patryk (create a Baseplate experience, File → Publish to Roblox, copy the Universe and Place IDs from Creator Hub), creating the API key (permission `universe-places:write` for that experience), and where to add the secret.
 - [ ] **Step 6 (needs Patryk's key):** Run `scripts/publish.sh`. Expected: HTTP 200 and a version number. Ask Patryk to confirm on his phone that the version label shows.
