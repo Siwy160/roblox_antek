@@ -17,5 +17,5 @@ label.TextColor3 = Color3.new(1, 1, 1)
 label.TextStrokeTransparency = 0.4
 label.Font = Enum.Font.GothamBold
 label.TextSize = 12
-label.Text = "build " .. Version
+label.Text = if game.PlaceVersion > 0 then "build v" .. game.PlaceVersion else "build " .. Version
 label.Parent = gui
