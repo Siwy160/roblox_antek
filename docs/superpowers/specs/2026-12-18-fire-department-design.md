@@ -4,7 +4,7 @@ Date: 2026-12-18 · Status: draft for review
 
 ## Intent and why
 
-A small Roblox co-op game about a fire brigade, for Patryk's 6-year-old nephew to play with family on mobile phones. It competes with a football game idea: only one of the two will be built. The goal is a short, cheerful game that is quick to build, runs on low-end Android phones, and gets tuned after family playtests.
+A small Roblox co-op game about a fire brigade, for Patryk's 6-year-old nephew to play with family on mobile phones. This is the chosen game (the football idea was dropped on 2026-12-18). The goal is a short, cheerful game that is quick to build, runs on low-end Android phones, and gets tuned after family playtests.
 
 ## Goals
 
@@ -96,11 +96,12 @@ Rescued people and animals go to a **safe-zone circle** outside. An ambulance is
 2. Town generated into the place file ahead of time. Visible in Studio and editable by hand, but hand edits and code rebuilds overwrite each other, and Patryk doesn't use Studio anyway. Rejected.
 3. Hand-built map in Studio. Patryk has no Studio experience. Rejected.
 
-## Delivery (proposed, still to confirm with Patryk)
+## Delivery (confirmed by Patryk)
 
 - Repo `Siwy160/roblox_antek` (empty today) holds Luau source, built into a place file.
 - Publishing goes through the Roblox Open Cloud place publishing API with an API key stored as an environment secret (never in chat).
-- The experience must be created once in Studio (Open Cloud can't create experiences). After that, Claude publishes and Patryk playtests on his phone.
+- Patryk creates the empty experience once in Studio (Open Cloud can't create experiences) and adds the Open Cloud key as a secret. After that, Claude publishes and Patryk playtests on his phone; he has limited PC access.
+- First build milestone: a working build-and-publish pipeline, so every later step can be playtested on the phone.
 - No Studio logs from phones, so bug reports come from Patryk's descriptions and screenshots. Add in-game debug info where cheap.
 
 ## Left to the builder
