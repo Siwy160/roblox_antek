@@ -1,4 +1,4 @@
--- Server entry point: builds the town and the truck, then runs the calls.
+-- Server entry point: reads the town from the place and builds the truck, then runs the calls.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)

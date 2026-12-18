@@ -1,5 +1,5 @@
 -- Loads every server and task module outside Roblox to catch syntax and
--- load-time errors, then builds the town and the truck.
+-- load-time errors (compile check only).
 local Sim = require("./sim")
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
