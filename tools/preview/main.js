@@ -26,11 +26,11 @@ function wedgeGeometry(sx, sy, sz) {
 	const x = sx / 2, y = sy / 2, z = sz / 2;
 	const A = [-x, -y, -z], B = [x, -y, -z], C = [x, -y, z], D = [-x, -y, z], E = [-x, y, z], F = [x, y, z];
 	const tris = [
-		[A, C, B], [A, D, C], // bottom
-		[D, F, C], [D, E, F], // back
-		[A, B, F], [A, F, E], // slope
-		[A, E, D], // left side
-		[B, C, F], // right side
+		[A, B, C], [A, C, D], // bottom
+		[D, C, F], [D, F, E], // back
+		[A, F, B], [A, E, F], // slope
+		[A, D, E], // left side
+		[B, F, C], // right side
 	];
 	const pos = [];
 	for (const t of tris) for (const v of t) pos.push(...v);
