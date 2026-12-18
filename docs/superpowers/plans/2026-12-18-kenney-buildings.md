@@ -105,14 +105,22 @@ Upload `assets/kit/building.glb` and the colour maps with Task 1's tool, put the
 ### Task 5: Building preview
 
 **Files:**
-- Create: `tools/preview/index.html`, `tools/preview/main.js`, `tools/preview/shoot.js`, `tools/preview/package.json`
-- Modify: `tools/dump-parts.luau` (the `--kit` flag)
+- Create: `tools/preview/index.html`, `tools/preview/main.js`, `tools/preview/shoot.js`, `tools/preview/package.json` (dependency `three`; `node_modules/` git-ignored)
+- Modify: `tools/dump-parts.luau` (the `--kit` flag), `.gitignore`
 
 **Interfaces:**
-- `lune run tools/dump-parts` (with `Kit.simulate = true` set by a new flag `-- --kit`) writes `/tmp/parts.json`.
-- `node tools/preview/shoot.js <parts.json> <buildingId> <out.png> [--interior]` serves the page, renders that building (ordinary parts as coloured boxes, skipping Transparency 1; kit placeholders as the GLB node of the same name, scaled to the placeholder size) and saves a screenshot from the front-left at 1280×800; `--interior` hides roofs and upper floors.
+- `lune run tools/dump-parts -- --kit` sets `Kit.simulate = true` (Kit loaded through `Sim.require("src/server/Town/Kit.luau")` before `Layout.build`) and writes `/tmp/parts.json` as today; without the flag, behaviour is unchanged.
+- `node tools/preview/shoot.js <parts.json> <buildingId> <out.png> [--interior]` starts a local static server (repo root), opens the page in Playwright Chromium (`require('playwright')`, viewport 1280×800, deviceScaleFactor 1) and saves one PNG with a 2×2 grid of views of that building from the four diagonals (NE, NW, SE, SW, 30° down), so the front is always visible.
+  - Records whose `b` equals buildingId are drawn; records with Transparency 1 are skipped (add `t` = Transparency to the dump records); ordinary parts are boxes (Part), wedges (WedgePart as in Roblox: the back face, local +Z, is full height and the slope falls to height 0 at the front edge, local -Z; the bottom face is full) in their colour, with simple sun + ambient light and a grey ground plane.
+  - Kit records (`kit`, `piece`) are drawn as the node named `piece` from `assets/kit/<kit>.glb` when that file exists, scaled so its bounding box equals the record size and centred at the record CFrame; otherwise as a magenta box.
+  - `--interior` hides records whose lowest point is above y = 11 and uses views 60° down.
+  - Roblox CFrame components `x y z r00..r22` map to a three.js Matrix4 directly (same right-handed, Y-up axes).
 
-Tests: shoot the unskinned `houseA1` → PNG exists and is not a single colour.
+- [ ] **Step 1:** Write `tools/preview/test_shoot.sh`: runs dump-parts, then shoot for `houseA1` (normal and `--interior`), and checks each PNG exists, is 1280×800 (python Pillow), and has more than 50 distinct colours.
+- [ ] **Step 2:** Run it; expected: fails (no shoot.js).
+- [ ] **Step 3:** Implement. `npm install` inside `tools/preview` (registry access works).
+- [ ] **Step 4:** Run the test; expected: passes. Look at both PNGs yourself (Read tool) and check the house looks like the blocky house: walls with a door and windows, gable roof, two rooms inside. Copy them to `/tmp/preview-houseA1.png` and `/tmp/preview-houseA1-interior.png`.
+- [ ] **Step 5:** `lune run tests/run`, `lune run tools/geometry-check`, `lune run tools/town-check` still pass. Commit: `git commit -m "Add building preview renderer"`
 
 ### Task 6: houseA exterior from the kit
 
