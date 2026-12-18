@@ -5,6 +5,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Version = require(ReplicatedStorage.Shared.Version)
 local CallFlow = require(ReplicatedStorage.Shared.CallFlow)
 local Layout = require(script.Parent.Town.Layout)
+local Hills = require(script.Parent.Town.Hills)
 local Truck = require(script.Parent.Truck)
 local ToolService = require(script.Parent.Tools.ToolService)
 local CallManager = require(script.Parent.CallManager)
@@ -47,6 +48,7 @@ for _, w in { { 0, 500, 1024, 2 }, { 0, -500, 1024, 2 }, { 500, 0, 2, 1024 }, { 
 end
 
 local town = Layout.build(workspace)
+Hills.build(workspace:FindFirstChild("Town"))
 print(string.format("Town: %d buildings, %d parts", #town.buildings, town.partCount))
 
 local spawnPad = Instance.new("SpawnLocation")
